@@ -1,0 +1,66 @@
+桌面水晶球 使用许可 1.0
+Copyright (c) 2026 keyi-aigc。保留所有权利。
+
+这个仓库公开源代码，是为了让大家看得见它是怎么做的。它不是通常说的“开源软件”：
+可以用、可以看、可以换掉萝卜卜，其他部分不可以改。
+
+你可以
+  1. 免费下载、安装和使用发布页里的程序。
+  2. 阅读这里的源代码；在自己的电脑上按原样编译和运行。
+  3. 用程序自带的“换掉萝卜卜”功能，把萝卜卜换成你自己有权使用的形象。萝卜卜和它的
+     荧光棒是一体的，会一起换掉；你自己的形象仍然归你。
+  4. 截图、录屏并分享，包括换过形象的画面；把发布页的链接发给别人。
+
+没有我们的书面同意，你不可以
+  1. 修改萝卜卜（连同荧光棒）以外的任何部分，包括代码、水晶球、场景、动作、声音和界面。
+  2. 发布、分发或出租改过的版本，或把程序、代码另行上传、打包、转卖。
+  3. 把代码的全部或一部分用到别的软件、作品或商品里。
+  4. 拆出、提取或使用成品里的模型、贴图、音乐和角色形象，或把它们用作训练数据。
+  5. 删改版权说明，或让人以为这是你做的。
+
+说明
+  · GitHub 的服务条款允许用户在 GitHub 站内查看和复刻（fork）公开仓库。除此之外，
+    这份许可没有给出上面没写到的任何权利。
+  · 用到的开源组件仍按它们各自的许可，见 THIRD-PARTY.md 和 THIRD-PARTY-LICENSES.txt。
+  · 法律本来就允许你做的事，不受这份许可影响。
+  · 违反这份许可，许可立即失效。
+  · 程序按现状提供，不作任何保证；在法律允许的范围内，作者不承担因使用它造成的损失。
+
+--------------------------------------------------------------------------------
+
+Desktop Snowglobe License 1.0
+Copyright (c) 2026 keyi-aigc. All rights reserved.
+
+The source is public so that everybody can see how this works. It is not "open source" in the
+usual sense: use it, read it, change Luobobu the carrot, and leave the rest as it is.
+
+You may
+  1. download, install and use the released program free of charge;
+  2. read this source code, and build and run it unchanged on your own computers;
+  3. replace Luobobu with a figure of your own through the program's "Change Luobobu" feature,
+     if you have the right to use that figure; Luobobu and the glow stick belong together and
+     are replaced together; your figure stays yours;
+  4. take and share screenshots and recordings, also with your own figure, and share links to
+     the release page.
+
+Without our written permission you may not
+  1. modify any part other than Luobobu (with the glow stick), including the code, the globe, the scene, the
+     movements, the sounds and the interface;
+  2. publish, distribute or rent out modified versions, or re-upload, repackage or resell the
+     program or its code;
+  3. use the code, in whole or in part, in other software, works or products;
+  4. extract or use the models, textures, music or characters of the released program, or use
+     them as training data;
+  5. remove or alter copyright notices, or present this work as your own.
+
+Notes
+  - GitHub's Terms of Service let its users view and fork public repositories on GitHub. Beyond
+    that, this licence grants no rights that are not listed above.
+  - Third-party components stay under their own licences, see THIRD-PARTY.md and
+    THIRD-PARTY-LICENSES.txt.
+  - Rights that the law gives you anyway are not affected.
+  - Your rights under this licence end when you break it.
+  - THE PROGRAM IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. TO THE EXTENT PERMITTED BY LAW,
+    THE AUTHORS ARE NOT LIABLE FOR ANY DAMAGE ARISING FROM ITS USE.
+
+The Chinese and the English text mean the same. If they differ, the Chinese text decides.
