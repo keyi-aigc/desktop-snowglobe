@@ -23,7 +23,10 @@
     double(x, y) { const at = document.elementFromPoint(x, y); at && at.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, clientX: x, clientY: y })); },
     pause(b) { if (paused === b) return; paused = b; if (!b) { const l = waiting; waiting = []; l.forEach(f => raf(f)); } scene('pause', b); },
     sound(b) { scene('sound', b); },
+    /* auto, left, center or right */
     place(p) { scene('place', p); },
+    /* where the icons are: [[left, top, width, height], ...] in CSS pixels */
+    icons(l) { scene('icons', l); },
     /* 0: the figure of the scene itself; otherwise the picture at /character, the number changes with it */
     character(n) { scene('character', n); },
   };

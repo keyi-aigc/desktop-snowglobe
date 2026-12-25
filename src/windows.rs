@@ -154,6 +154,17 @@ impl Desktop {
         self.scale
     }
 
+    /// Left, top, width and height of the monitor.
+    pub fn area(&self) -> [i32; 4] {
+        let a = self.area;
+        [a.left, a.top, a.right - a.left, a.bottom - a.top]
+    }
+
+    /// Nothing to go by until Explorer has answered: a moment later the real places arrive.
+    pub fn usual_icons(&self) -> Vec<[i32; 4]> {
+        Vec::new()
+    }
+
     pub fn touch_from(&self, _: &Event<Msg>) -> Option<Touch> {
         None
     }
@@ -416,6 +427,14 @@ unsafe extern "system" fn on_touch(w: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> L
         _ => return DefWindowProcW(w, m, wp, lp),
     }
     0
+}
+
+pub fn watch_icons(to_page: EventLoopProxy<Msg>) {
+    crate::icons::watch(to_page);
+}
+
+pub fn rest(on: bool) {
+    crate::icons::REST.store(on, std::sync::atomic::Ordering::Relaxed);
 }
 
 const RUN: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";

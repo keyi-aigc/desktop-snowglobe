@@ -7,17 +7,23 @@
 <canvas id="c"></canvas>
 <script>
 const c = document.getElementById('c'), x = c.getContext('2d'), R0 = Math.random, flakes = Array.from({ length: 260 }, () => ({ x: R0() * 2 - 1, y: R0() * 2 - 1, vx: 0, vy: 0, s: .4 + R0() }));
-let W, H, R, cx, cy, gx = 0, gy = 0, vx = 0, vy = 0, tx = 0, ty = 0, held = false, px = 0, py = 0, last = 0, side = .5;
+let W, H, R, cx, cy, gx = 0, gy = 0, vx = 0, vy = 0, tx = 0, ty = 0, held = false, px = 0, py = 0, last = 0, side = .5, mode = 'center', icons = [];
 function size() {
   const k = devicePixelRatio || 1; W = innerWidth; H = innerHeight; c.width = W * k; c.height = H * k; x.setTransform(k, 0, 0, k, 0, 0);
   R = Math.min(W, H) * .27; cx = W * side; cy = H * .5;
   /* tell the desktop which part can be grabbed */
   window.desktop && desktop.region([[cx, cy, R]]);
 }
-addEventListener('resize', size); size();
+addEventListener('resize', () => aim()); size();
 /* a picture from the character folder stands beside the globe; the tray menu can move everything out of the way of the icons */
 let figure = null;
-window.desktopScene = { character(n) { if (!n) { figure = null; return; } const i = new Image(); i.onload = () => { figure = i; }; i.src = '/character?' + n; }, place(p) { side = { left: .34, right: .66 }[p] || .5; size(); } };
+window.desktopScene = { character(n) { if (!n) { figure = null; return; } const i = new Image(); i.onload = () => { figure = i; }; i.src = '/character?' + n; }, place(p) { mode = p; aim(); }, icons(l) { icons = l; aim(); } };
+/* auto: the middle of the widest gap between the icons */
+function aim() {
+  side = { left: .34, right: .66 }[mode] || .5;
+  if (mode === 'auto') { let at = 0, best = 0; for (const i of [...icons].sort((a, b) => a[0] - b[0]).concat([[W, 0, 0, 0]])) { if (i[0] - at > best) { best = i[0] - at; side = Math.min(.7, Math.max(.3, (at + i[0]) / 2 / W)); } at = Math.max(at, i[0] + i[2]); } }
+  size();
+}
 c.addEventListener('pointerdown', e => { if (Math.hypot(e.clientX - cx, e.clientY - cy) > R) return; held = true; px = e.clientX; py = e.clientY; c.setPointerCapture(e.pointerId); });
 c.addEventListener('pointermove', e => { if (held) { tx = (e.clientX - px) * .5; ty = (e.clientY - py) * .5; } });
 c.addEventListener('pointerup', () => { held = false; tx = ty = 0; });

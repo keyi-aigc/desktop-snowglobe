@@ -7,7 +7,7 @@ use std::{cell::Cell, fs, path::PathBuf, time::{Duration, Instant}};
 use tao::{
     dpi::{PhysicalPosition, PhysicalSize},
     event::{ElementState, Event, MouseButton, WindowEvent},
-    event_loop::{EventLoop, EventLoopWindowTarget},
+    event_loop::{EventLoop, EventLoopProxy, EventLoopWindowTarget},
     platform::macos::{ActivationPolicy, EventLoopExtMacOS, WindowBuilderExtMacOS, WindowExtMacOS},
     window::{Window, WindowBuilder},
 };
@@ -107,6 +107,17 @@ impl Desktop {
         self.scale
     }
 
+    pub fn area(&self) -> [i32; 4] {
+        [self.origin.x, self.origin.y, self.size.width as i32, self.size.height as i32]
+    }
+
+    /// macOS tells nobody where the icons are without asking the user for more rights. It lines them up at the right edge,
+    /// so one column there counts as taken.
+    pub fn usual_icons(&self) -> Vec<[i32; 4]> {
+        let (w, h) = (self.size.width as f64 / self.scale, self.size.height as f64 / self.scale);
+        vec![[w as i32 - 110, 0, 110, h as i32]]
+    }
+
     pub fn show(&mut self, _: &EventLoopWindowTarget<Msg>) {
         let (back, icons) = unsafe { (CGWindowLevelForKey(DESKTOP), CGWindowLevelForKey(ICONS)) };
         level(&self.window, back as isize, true);
@@ -188,6 +199,10 @@ impl Desktop {
         self.window.set_visible(false);
     }
 }
+
+pub fn watch_icons(_: EventLoopProxy<Msg>) {}
+
+pub fn rest(_: bool) {}
 
 fn agent() -> Option<PathBuf> {
     std::env::var_os("HOME").map(|h| PathBuf::from(h).join(format!("Library/LaunchAgents/{ID}.plist")))

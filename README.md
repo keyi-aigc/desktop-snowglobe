@@ -15,7 +15,7 @@
 
 程序没有窗口，图标在任务栏右下角（Mac 在屏幕顶部的菜单栏），右键或点一下可以：
 
-- **位置**：左、中、右，躲开你的图标（Windows 一开始在右边，Mac 在左边）
+- **位置**：默认自动，停在桌面空着的地方。Windows 上会看图标摆在哪里，图标多了少了、换了屏幕，几秒后自己慢慢挪过去；Mac 不让程序看图标的位置，就按图标在右边来摆。也可以固定在左、中、右
 - **声音**：默认关着
 - **可以拖动**：关掉就只看不玩
 - **开机自动打开**
@@ -72,7 +72,7 @@
 
 ## In English
 
-A Christmas snow globe on your real desktop, under the icons, that **you can grab and shake**. For Windows 10/11 and macOS 12+ (the Mac version has **not been tried on a real Mac yet**; reports are welcome). Get it from the [releases](../../releases/latest). Everything is in its tray / menu bar icon: position, sound, open at login, quit. It never goes online and stops drawing while a window covers the desktop.
+A Christmas snow globe on your real desktop, under the icons, that **you can grab and shake**. For Windows 10/11 and macOS 12+ (the Mac version has **not been tried on a real Mac yet**; reports are welcome). Get it from the [releases](../../releases/latest). Everything is in its tray / menu bar icon: position, sound, open at login, quit. By itself it stands in the free part of the desktop and moves when your icons or your screen change (on a Mac the places of the icons are not known, so it leaves the right side free). It never goes online and stops drawing while a window covers the desktop.
 
 It does not need a strong graphics card: it measures your computer and lowers the detail by itself. On a very weak integrated GPU (AMD Radeon, 2 cores) it runs at about 40 pictures a second while you shake it. It takes about 0.5 GB of memory and 0.3 to 0.4 GB of graphics memory.
 

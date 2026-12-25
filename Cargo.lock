@@ -341,6 +341,7 @@ dependencies = [
  "objc2-foundation",
  "tao",
  "tray-icon",
+ "windows",
  "windows-sys 0.59.0",
  "winresource",
  "wry",

@@ -2,9 +2,6 @@
 use crate::platform;
 use std::{fs, path::PathBuf};
 
-/// Away from the side where the system puts its icons.
-const DEFAULT_PLACE: &str = if cfg!(target_os = "macos") { "left" } else { "right" };
-
 pub struct Settings {
     pub sound: bool,
     pub play: bool,
@@ -21,12 +18,12 @@ impl Settings {
     }
 
     fn read(text: &str) -> Settings {
-        let mut s = Settings { sound: false, play: true, place: DEFAULT_PLACE.into() };
+        let mut s = Settings { sound: false, play: true, place: "auto".into() };
         for (name, value) in text.lines().filter_map(|l| l.split_once('=')) {
             match (name.trim(), value.trim()) {
                 ("sound", v) => s.sound = v == "on",
                 ("play", v) => s.play = v == "on",
-                ("place", v @ ("left" | "center" | "right")) => s.place = v.into(),
+                ("place", v @ ("auto" | "left" | "center" | "right")) => s.place = v.into(),
                 _ => {}
             }
         }
@@ -50,7 +47,7 @@ mod tests {
     #[test]
     fn unknown_values_fall_back() {
         let s = Settings::read("sound=on\nplace=');alert(1)//\nplay=off\nx");
-        assert!(s.sound && !s.play && s.place == super::DEFAULT_PLACE);
+        assert!(s.sound && !s.play && s.place == "auto");
         assert_eq!(Settings::read("place=center").place, "center");
     }
 }

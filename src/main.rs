@@ -1,6 +1,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 //! A web scene as a live desktop: drawn under the icons, with round places that can be grabbed.
 mod character;
+#[cfg(windows)]
+mod icons;
 mod pack;
 mod settings;
 #[cfg_attr(windows, path = "windows.rs")]
@@ -33,6 +35,9 @@ pub enum Touch {
 pub enum Msg {
     Touch(Touch),
     Page(String),
+    /// where the icons are: left, top, width, height in pixels of the whole desktop
+    #[cfg_attr(target_os = "macos", allow(dead_code))]
+    Icons(Vec<[i32; 4]>),
     Menu(String),
     Tick,
 }
@@ -126,8 +131,8 @@ fn main() {
     desktop.set_enabled(saved.play);
     let sound = CheckMenuItem::with_id("sound", "声音  Sound", true, saved.sound, None);
     let play = CheckMenuItem::with_id("play", "可以拖动  Can be grabbed", true, saved.play, None);
-    let places = [("left", "左  Left"), ("center", "中  Middle"), ("right", "右  Right")].map(|(id, name)| CheckMenuItem::with_id(id, name, true, saved.place == id, None));
-    let place = Submenu::with_items("位置  Position", true, &[&places[0], &places[1], &places[2]]).expect("menu");
+    let places = [("auto", "自动避开图标  Automatic"), ("left", "左  Left"), ("center", "中  Middle"), ("right", "右  Right")].map(|(id, name)| CheckMenuItem::with_id(id, name, true, saved.place == id, None));
+    let place = Submenu::with_items("位置  Position", true, &[&places[0], &places[1], &places[2], &places[3]]).expect("menu");
     let login = CheckMenuItem::with_id("login", "开机自动打开  Open at login", true, platform::opens_at_login(), None);
     let menu = Menu::new();
     menu.append_items(&[&place, &sound, &play, &login, &MenuItem::with_id("character", "换掉萝卜卜…  Change Luobobu…", true, None), &PredefinedMenuItem::separator(), &MenuItem::with_id("quit", "退出  Quit", true, None)])
@@ -146,6 +151,8 @@ fn main() {
 
     let mut tray = None;
     let mut paused = false;
+    let mut taken = desktop.usual_icons();
+    platform::watch_icons(event_loop.create_proxy());
     let (mut figure, mut looked) = (0, Instant::now());
     event_loop.run(move |event, target, flow| {
         *flow = ControlFlow::Wait;
@@ -169,8 +176,12 @@ fn main() {
                     desktop.set_circles(circles(list));
                 } else if text == "ready" {
                     figure = character::stamp();
-                    run(format!("__desktop.place('{}');__desktop.sound({});__desktop.character({figure})", saved.place, saved.sound));
+                    run(format!("__desktop.icons({taken:?});__desktop.place('{}');__desktop.sound({});__desktop.character({figure})", saved.place, saved.sound));
                 }
+            }
+            Event::UserEvent(Msg::Icons(list)) => {
+                taken = on_monitor(&list, desktop.area(), desktop.scale());
+                run(format!("window.__desktop&&__desktop.icons({taken:?})"));
             }
             Event::UserEvent(Msg::Menu(id)) => match id.as_str() {
                 "sound" => {
@@ -183,7 +194,7 @@ fn main() {
                     saved.store();
                     desktop.set_enabled(saved.play);
                 }
-                "left" | "center" | "right" => {
+                "auto" | "left" | "center" | "right" => {
                     places.iter().for_each(|p| p.set_checked(p.id().0 == id));
                     saved.place = id;
                     saved.store();
@@ -217,6 +228,7 @@ fn main() {
                 let covered = state == State::Covered;
                 if covered != paused {
                     paused = covered;
+                    platform::rest(covered);
                     run(format!("__desktop.pause({covered})"));
                 }
                 if looked.elapsed() > Duration::from_secs(1) {
@@ -234,6 +246,15 @@ fn main() {
     });
 }
 
+/// The icons that lie on our monitor, in CSS pixels from its corner. `area` is left, top, width, height.
+fn on_monitor(list: &[[i32; 4]], area: [i32; 4], scale: f64) -> Vec<[i32; 4]> {
+    list.iter()
+        .map(|i| [i[0] - area[0], i[1] - area[1], i[2], i[3]])
+        .filter(|i| i[0] + i[2] > 0 && i[1] + i[3] > 0 && i[0] < area[2] && i[1] < area[3])
+        .map(|i| i.map(|v| (v as f64 / scale).round() as i32))
+        .collect()
+}
+
 fn pass(run: &impl Fn(String), t: Touch, scale: f64) {
     let (name, x, y) = match t {
         Touch::Down(x, y) => ("down", x, y),
@@ -246,7 +267,14 @@ fn pass(run: &impl Fn(String), t: Touch, scale: f64) {
 
 #[cfg(test)]
 mod tests {
-    use super::circles;
+    use super::{circles, on_monitor};
+
+    #[test]
+    fn icons_of_other_monitors_do_not_count() {
+        let list = [[0, 0, 100, 150], [-300, 40, 100, 150], [3850, 10, 100, 150], [1900, 300, 100, 150]];
+        assert_eq!(on_monitor(&list, [0, 0, 3840, 2160], 2.), vec![[0, 0, 50, 75], [950, 150, 50, 75]]);
+        assert_eq!(on_monitor(&list, [3840, 0, 1920, 1080], 1.), vec![[10, 10, 100, 150]]);
+    }
 
     #[test]
     fn regions_are_read_and_junk_is_dropped() {
