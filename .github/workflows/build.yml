@@ -29,11 +29,13 @@ jobs:
         env:
           SCENE_KEY: ${{ secrets.SCENE_KEY }}
         run: |
-          test ${#SCENE_KEY} -eq 64
+          KEY=$(printf %s "$SCENE_KEY" | tr -d '[:space:]')
+          [ -n "$KEY" ] && echo "::add-mask::$KEY"
+          if [ ${#KEY} -ne 64 ]; then echo "::error::The secret SCENE_KEY has ${#KEY} characters, 64 are needed (Settings, Secrets and variables, Actions)."; exit 1; fi
           git fetch --depth 1 origin scene
           git show FETCH_HEAD:scene.pack > scene.pack
           echo "SCENE_PACK=scene.pack" >> "$GITHUB_ENV"
-          echo "SCENE_KEY=$SCENE_KEY" >> "$GITHUB_ENV"
+          echo "SCENE_KEY=$KEY" >> "$GITHUB_ENV"
       - if: runner.os == 'Windows'
         run: |
           cargo build --release --locked
